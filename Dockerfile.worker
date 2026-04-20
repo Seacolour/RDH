@@ -7,7 +7,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY package.json package-lock.json ./
 # Worker runtime uses tsx (currently in devDependencies), so keep full install.
-RUN npm ci
+RUN npm ci --include=dev
 
 COPY . .
 CMD ["npm", "run", "worker"]
