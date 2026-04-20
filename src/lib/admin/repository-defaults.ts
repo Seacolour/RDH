@@ -1,0 +1,3 @@
+export const FIXED_GITHUB_INSTALLATION_ID = 125449464;
+
+export const FIXED_GITHUB_OWNER = "TinyCircl";

@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Repo Docs Hub
 
-## Getting Started
+一个面向私有 GitHub 仓库 `docs/` 目录的内部文档聚合站 MVP。
 
-First, run the development server:
+当前技术栈：
+
+- Next.js 16
+- PostgreSQL + Drizzle ORM
+- Redis + BullMQ
+- GitHub App Webhook
+
+## 本地启动
+
+1. 复制 `.env.example` 为 `.env.local`
+2. 填写 PostgreSQL、Redis 和 GitHub App 配置
+3. 生成并推送表结构
+4. 启动 Web 和 Worker
 
 ```bash
+npm install
+npm run db:generate
+npm run db:push
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run worker:dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 现有能力
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `GET /api/health`
+  - 检查 PostgreSQL、Redis、GitHub App 配置状态
+- `POST /api/github/webhook`
+  - 接收 GitHub `push` 事件并写入 BullMQ 队列
+- `GET /api/admin/repos`
+  - 读取已接入仓库
+- `POST /api/admin/repos`
+  - 写入或更新仓库配置
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 目录结构
 
-## Learn More
+```text
+src/
+  app/
+    admin/repos/
+    api/
+  lib/
+    db/
+    github/
+    markdown/
+    queue/
+    repositories/
+    sync/
+  workers/
+```
 
-To learn more about Next.js, take a look at the following resources:
+## 下一步建议
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. 先把 Drizzle migration 真正落库
+2. 实现 Worker 里的 `docs/` 树扫描与 Markdown 入库
+3. 做仓库管理页的可操作表单与同步日志
+4. 开始补文档浏览和全文搜索
