@@ -143,6 +143,7 @@ export default async function RepositoryDocumentPage({
         displayTitle={displayTitle}
         displayMode={displayMode}
         summary={document.summary}
+        repoKey={repository.repoKey}
         sourcePath={document.sourcePath}
         html={rewrittenHtml}
         toc={toc}

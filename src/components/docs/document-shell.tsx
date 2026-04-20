@@ -189,6 +189,7 @@ export function DocumentArticle({
   displayTitle,
   displayMode,
   summary,
+  repoKey,
   sourcePath,
   html,
   toc,
@@ -197,6 +198,7 @@ export function DocumentArticle({
   displayTitle: string;
   displayMode: DocsDisplayMode;
   summary: string | null;
+  repoKey: string;
   sourcePath: string;
   html: string;
   toc: Array<{ depth?: number; text?: string; slug?: string }>;
@@ -221,6 +223,14 @@ export function DocumentArticle({
           ) : null}
           <div className="mt-4 inline-flex rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-600">
             {sourcePath}
+          </div>
+          <div className="mt-3">
+            <Link
+              href={`/admin/repos/edit?repoKey=${encodeURIComponent(repoKey)}&sourcePath=${encodeURIComponent(sourcePath)}`}
+              className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              编辑此文档
+            </Link>
           </div>
         </div>
         <div
