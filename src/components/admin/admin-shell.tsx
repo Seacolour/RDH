@@ -29,7 +29,7 @@ export function AdminShell({
               href="/"
               className="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
             >
-              Repo Docs Hub
+              MRDH
             </Link>
             <nav className="flex items-center gap-2">
               {navItems.map((item) => {

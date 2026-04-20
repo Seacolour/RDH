@@ -28,6 +28,9 @@ const serverEnvSchema = z.object({
   ),
   GITHUB_WEBHOOK_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),
   GITHUB_DEFAULT_OWNER: z.preprocess(emptyToUndefined, z.string().optional()),
+  AUTH_USERNAME: z.preprocess(emptyToUndefined, z.string().optional()),
+  AUTH_PASSWORD: z.preprocess(emptyToUndefined, z.string().optional()),
+  AUTH_SESSION_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -87,4 +90,8 @@ export function hasGitHubAppConfig(env = getServerEnv()) {
       env.GITHUB_WEBHOOK_SECRET &&
       (env.GITHUB_APP_PRIVATE_KEY || env.GITHUB_APP_PRIVATE_KEY_PATH),
   );
+}
+
+export function hasAuthConfig(env = getServerEnv()) {
+  return Boolean(env.AUTH_USERNAME && env.AUTH_PASSWORD && env.AUTH_SESSION_SECRET);
 }

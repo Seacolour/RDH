@@ -15,10 +15,16 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Repo Docs Hub",
-    template: "%s | Repo Docs Hub",
+    default: "MRDH",
+    template: "%s | MRDH",
   },
   description: "面向私有 GitHub 仓库 docs/ 目录的内部文档聚合站 MVP。",
+  applicationName: "MRDH",
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+    apple: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({

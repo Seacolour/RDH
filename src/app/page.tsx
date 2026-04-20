@@ -6,7 +6,7 @@ export default function Home() {
       <header className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-8 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
         <div className="flex flex-wrap items-center gap-3 text-sm text-slate-500">
           <span className="rounded-full border border-slate-300 bg-slate-50 px-3 py-1 font-medium text-slate-700">
-            Repo Docs Hub
+            MRDH
           </span>
           <span>Private GitHub docs aggregation</span>
         </div>
@@ -39,6 +39,14 @@ export default function Home() {
           >
             健康检查
           </Link>
+          <form action="/api/auth/logout" method="post">
+            <button
+              type="submit"
+              className="inline-flex h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              退出登录
+            </button>
+          </form>
         </div>
       </header>
 

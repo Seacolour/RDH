@@ -1,0 +1,13 @@
+# syntax=docker/dockerfile:1.7
+
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+COPY package.json package-lock.json ./
+# Worker runtime uses tsx (currently in devDependencies), so keep full install.
+RUN npm ci
+
+COPY . .
+CMD ["npm", "run", "worker"]

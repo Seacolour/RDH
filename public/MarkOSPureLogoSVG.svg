@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_图层_1" data-name="图层 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #131415;
+      }
+    </style>
+  </defs>
+  <rect class="cls-1" x="54.02" y="218.65" width="292.02" height="93" rx="46.5" ry="46.5"/>
+  <rect class="cls-1" x="54.02" y="342.07" width="915.97" height="93" rx="46.5" ry="46.5"/>
+  <rect class="cls-1" x="54.02" y="465.5" width="915.97" height="93" rx="46.5" ry="46.5"/>
+  <rect class="cls-1" x="54.02" y="588.93" width="292.02" height="93" rx="46.5" ry="46.5"/>
+  <rect class="cls-1" x="54.02" y="712.36" width="292.02" height="93" rx="46.5" ry="46.5"/>
+  <rect class="cls-1" x="553.18" y="218.65" width="292.02" height="93" rx="46.5" ry="46.5"/>
+  <rect class="cls-1" x="677.97" y="588.93" width="292.02" height="93" rx="46.5" ry="46.5"/>
+  <rect class="cls-1" x="677.97" y="712.36" width="292.02" height="93" rx="46.5" ry="46.5"/>
+  <rect class="cls-1" x="429.67" y="588.93" width="164.66" height="93" rx="46.5" ry="46.5"/>
+</svg>
