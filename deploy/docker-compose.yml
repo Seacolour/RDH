@@ -96,6 +96,8 @@ services:
       - mrdh.env
     environment:
       NODE_ENV: production
+    volumes:
+      - ./keys/repo-docs-hub.2026-04-19.private-key.pem:/run/secrets/repo-docs-hub.private-key.pem:ro
     expose:
       - "3000"
     depends_on:
@@ -117,6 +119,8 @@ services:
       - mrdh.env
     environment:
       NODE_ENV: production
+    volumes:
+      - ./keys/repo-docs-hub.2026-04-19.private-key.pem:/run/secrets/repo-docs-hub.private-key.pem:ro
     depends_on:
       mrdh-redis:
         condition: service_healthy

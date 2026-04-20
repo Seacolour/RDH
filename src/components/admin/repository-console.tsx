@@ -95,6 +95,7 @@ export function RepositoryConsole({
   const [isSubmitting, startSubmitting] = useTransition();
   const [isSyncing, startSyncing] = useTransition();
   const [isRefreshingCatalog, startRefreshingCatalog] = useTransition();
+  const [isCreateDialogOpen, setCreateDialogOpen] = useState(false);
   const [syncingRepositoryId, setSyncingRepositoryId] = useState<number | null>(
     null,
   );
@@ -238,6 +239,7 @@ export function RepositoryConsole({
       type: "success",
       message: `仓库 ${result.item?.fullName ?? ""} 已写入配置，可以直接触发同步。`,
     });
+    setCreateDialogOpen(false);
     router.refresh();
   }
 
@@ -279,16 +281,25 @@ export function RepositoryConsole({
   }
 
   return (
-    <section className="grid gap-6 xl:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+    <section className="grid gap-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-slate-950">新增仓库</h2>
+            <h2 className="text-xl font-semibold text-slate-950">已接入仓库</h2>
             <p className="mt-2 text-sm leading-7 text-slate-600">
-              当前接入流程会固定写入团队内部 GitHub App 安装和组织信息，并自动拉取你当前可访问到的仓库和分支。
+              当前共 {repositories.length} 个仓库。你可以直接在这里手动触发同步，结果会记录到同步日志里。
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setCreateDialogOpen(true);
+              }}
+              className="inline-flex h-10 items-center rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white transition hover:bg-slate-800"
+            >
+              新增仓库
+            </button>
             <button
               type="button"
               disabled={isRefreshingCatalog}
@@ -297,17 +308,147 @@ export function RepositoryConsole({
                   router.refresh();
                 });
               }}
-              className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isRefreshingCatalog ? "刷新中..." : "刷新仓库列表"}
             </button>
-            <span className="rounded-full border border-slate-300 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
-              半自动接入
-            </span>
+            <Link
+              href="/admin/sync-runs"
+              className="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              查看同步记录
+            </Link>
           </div>
         </div>
 
-        <form className="mt-6 grid gap-4" onSubmit={handleCreateRepository}>
+        {repositories.length === 0 ? (
+          <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center">
+            <p className="text-base font-medium text-slate-900">还没有接入仓库</p>
+            <p className="mt-2 text-sm leading-7 text-slate-600">
+              点击右上角“新增仓库”完成接入，保存后即可在列表中触发同步。
+            </p>
+          </div>
+        ) : (
+          <div className="mt-6 overflow-x-auto">
+            <table className="min-w-full border-separate border-spacing-0">
+              <thead>
+                <tr className="text-left text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
+                  <th className="border-b border-slate-200 px-4 py-3">仓库</th>
+                  <th className="border-b border-slate-200 px-4 py-3">分支</th>
+                  <th className="border-b border-slate-200 px-4 py-3">Docs</th>
+                  <th className="border-b border-slate-200 px-4 py-3">最近同步</th>
+                  <th className="border-b border-slate-200 px-4 py-3">状态</th>
+                  <th className="border-b border-slate-200 px-4 py-3 text-right">
+                    操作
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {repositories.map((repository) => {
+                  const syncing = isSyncing && syncingRepositoryId === repository.id;
+
+                  return (
+                    <tr key={repository.id} className="align-top">
+                      <td className="border-b border-slate-200 px-4 py-4">
+                        <div className="space-y-1">
+                          <p className="text-sm font-semibold text-slate-950">
+                            {repository.fullName}
+                          </p>
+                          <p className="font-mono text-xs text-slate-500">
+                            repoKey: {repository.repoKey}
+                          </p>
+                          <p className="font-mono text-xs text-slate-500">
+                            repoId: {repository.githubRepoId}
+                          </p>
+                        </div>
+                      </td>
+                      <td className="border-b border-slate-200 px-4 py-4 text-sm text-slate-700">
+                        <div>{repository.trackedBranch}</div>
+                        <div className="mt-1 text-xs text-slate-500">
+                          default: {repository.defaultBranch}
+                        </div>
+                      </td>
+                      <td className="border-b border-slate-200 px-4 py-4 text-sm text-slate-700">
+                        <div className="font-mono text-xs text-slate-600">
+                          {repository.docsPath}
+                        </div>
+                        <div className="mt-1 text-xs text-slate-500">
+                          install: {repository.installationId}
+                        </div>
+                      </td>
+                      <td className="border-b border-slate-200 px-4 py-4 text-sm text-slate-700">
+                        <div>{formatDateTime(repository.lastSyncedAt)}</div>
+                        <div className="mt-1 font-mono text-xs text-slate-500">
+                          {shortenCommit(repository.lastSyncedCommit)}
+                        </div>
+                      </td>
+                      <td className="border-b border-slate-200 px-4 py-4">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+                            repository.enabled
+                              ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
+                              : "bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-200"
+                          }`}
+                        >
+                          {repository.enabled ? "已启用" : "已停用"}
+                        </span>
+                      </td>
+                      <td className="border-b border-slate-200 px-4 py-4 text-right">
+                        <div className="flex justify-end gap-2">
+                          <Link
+                            href={`/p/${repository.repoKey}`}
+                            className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                          >
+                            浏览文档
+                          </Link>
+                          <button
+                            type="button"
+                            disabled={syncing}
+                            onClick={() => {
+                              setSyncingRepositoryId(repository.id);
+                              startSyncing(() => {
+                                void triggerSync(repository.id).finally(() => {
+                                  setSyncingRepositoryId(null);
+                                });
+                              });
+                            }}
+                            className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            {syncing ? "同步中..." : "立即同步"}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {isCreateDialogOpen ? (
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/45 p-4 sm:p-8">
+          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-semibold text-slate-950">新增仓库</h2>
+                <p className="mt-2 text-sm leading-7 text-slate-600">
+                  当前接入流程会固定写入团队内部 GitHub App 安装和组织信息，并自动拉取你当前可访问到的仓库和分支。
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setCreateDialogOpen(false);
+                }}
+                className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                关闭
+              </button>
+            </div>
+
+            <form className="mt-6 grid gap-4" onSubmit={handleCreateRepository}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
               <p className="text-sm font-medium text-slate-700">Installation ID</p>
@@ -488,130 +629,10 @@ export function RepositoryConsole({
           >
             {isSubmitting ? "正在写入仓库配置..." : "保存仓库配置"}
           </button>
-        </form>
-      </div>
-
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
-        <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-xl font-semibold text-slate-950">已接入仓库</h2>
-            <p className="mt-2 text-sm leading-7 text-slate-600">
-              当前共 {repositories.length} 个仓库。你可以直接在这里手动触发一次同步，结果会记录到同步日志里。
-            </p>
+            </form>
           </div>
-          <Link
-            href="/admin/sync-runs"
-            className="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-          >
-            查看同步记录
-          </Link>
         </div>
-
-        {repositories.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center">
-            <p className="text-base font-medium text-slate-900">还没有接入仓库</p>
-            <p className="mt-2 text-sm leading-7 text-slate-600">
-              先在左侧录入一个仓库，保存后就能出现在这里，并支持一键手动同步。
-            </p>
-          </div>
-        ) : (
-          <div className="mt-6 overflow-x-auto">
-            <table className="min-w-full border-separate border-spacing-0">
-              <thead>
-                <tr className="text-left text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
-                  <th className="border-b border-slate-200 px-4 py-3">仓库</th>
-                  <th className="border-b border-slate-200 px-4 py-3">分支</th>
-                  <th className="border-b border-slate-200 px-4 py-3">Docs</th>
-                  <th className="border-b border-slate-200 px-4 py-3">最近同步</th>
-                  <th className="border-b border-slate-200 px-4 py-3">状态</th>
-                  <th className="border-b border-slate-200 px-4 py-3 text-right">
-                    操作
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {repositories.map((repository) => {
-                  const syncing = isSyncing && syncingRepositoryId === repository.id;
-
-                  return (
-                    <tr key={repository.id} className="align-top">
-                      <td className="border-b border-slate-200 px-4 py-4">
-                        <div className="space-y-1">
-                          <p className="text-sm font-semibold text-slate-950">
-                            {repository.fullName}
-                          </p>
-                          <p className="font-mono text-xs text-slate-500">
-                            repoKey: {repository.repoKey}
-                          </p>
-                          <p className="font-mono text-xs text-slate-500">
-                            repoId: {repository.githubRepoId}
-                          </p>
-                        </div>
-                      </td>
-                      <td className="border-b border-slate-200 px-4 py-4 text-sm text-slate-700">
-                        <div>{repository.trackedBranch}</div>
-                        <div className="mt-1 text-xs text-slate-500">
-                          default: {repository.defaultBranch}
-                        </div>
-                      </td>
-                      <td className="border-b border-slate-200 px-4 py-4 text-sm text-slate-700">
-                        <div className="font-mono text-xs text-slate-600">
-                          {repository.docsPath}
-                        </div>
-                        <div className="mt-1 text-xs text-slate-500">
-                          install: {repository.installationId}
-                        </div>
-                      </td>
-                      <td className="border-b border-slate-200 px-4 py-4 text-sm text-slate-700">
-                        <div>{formatDateTime(repository.lastSyncedAt)}</div>
-                        <div className="mt-1 font-mono text-xs text-slate-500">
-                          {shortenCommit(repository.lastSyncedCommit)}
-                        </div>
-                      </td>
-                      <td className="border-b border-slate-200 px-4 py-4">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
-                            repository.enabled
-                              ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
-                              : "bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-200"
-                          }`}
-                        >
-                          {repository.enabled ? "已启用" : "已停用"}
-                        </span>
-                      </td>
-                      <td className="border-b border-slate-200 px-4 py-4 text-right">
-                        <div className="flex justify-end gap-2">
-                          <Link
-                            href={`/p/${repository.repoKey}`}
-                            className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                          >
-                            浏览文档
-                          </Link>
-                          <button
-                            type="button"
-                            disabled={syncing}
-                            onClick={() => {
-                              setSyncingRepositoryId(repository.id);
-                              startSyncing(() => {
-                                void triggerSync(repository.id).finally(() => {
-                                  setSyncingRepositoryId(null);
-                                });
-                              });
-                            }}
-                            className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-                          >
-                            {syncing ? "同步中..." : "立即同步"}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      ) : null}
     </section>
   );
 }

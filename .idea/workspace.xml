@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="f956d7b5-9757-40a6-86f5-e00c280891f8" name="更改" comment="cicd初始化1">
+    <list default="true" id="f956d7b5-9757-40a6-86f5-e00c280891f8" name="更改" comment="cicd初始化2">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/deploy/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/deploy/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/admin/repository-console.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/admin/repository-console.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -111,7 +113,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1776657937472</updated>
-      <workItem from="1776657938614" duration="16537000" />
+      <workItem from="1776657938614" duration="18218000" />
     </task>
     <task id="LOCAL-00001" summary="初始化">
       <option name="closed" value="true" />
@@ -153,7 +155,15 @@
       <option name="project" value="LOCAL" />
       <updated>1776676127672</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="cicd初始化2">
+      <option name="closed" value="true" />
+      <created>1776677252098</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1776677252098</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -164,6 +174,7 @@
     <MESSAGE value="初始化-2" />
     <MESSAGE value="cicd初始化" />
     <MESSAGE value="cicd初始化1" />
-    <option name="LAST_COMMIT_MESSAGE" value="cicd初始化1" />
+    <MESSAGE value="cicd初始化2" />
+    <option name="LAST_COMMIT_MESSAGE" value="cicd初始化2" />
   </component>
 </project>
