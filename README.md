@@ -78,12 +78,12 @@ docker login -u <DOCKERHUB_USERNAME>
 export VERSION=v0.1.0
 
 # Web
-docker build -f Dockerfile -t xuao575/xiaoyuan:mrdh-web-${VERSION} .
-docker push xuao575/xiaoyuan:mrdh-web-${VERSION}
+docker build -f Dockerfile -t xuao575/repo-docs-hub-web:${VERSION} .
+docker push xuao575/repo-docs-hub-web:${VERSION}
 
 # Worker
-docker build -f Dockerfile.worker -t xuao575/xiaoyuan:mrdh-worker-${VERSION} .
-docker push xuao575/xiaoyuan:mrdh-worker-${VERSION}
+docker build -f Dockerfile.worker -t xuao575/repo-docs-hub-worker:${VERSION} .
+docker push xuao575/repo-docs-hub-worker:${VERSION}
 ```
 
 ### 2) GitHub Actions 自动 CD（推荐）
@@ -104,10 +104,10 @@ docker push xuao575/xiaoyuan:mrdh-worker-${VERSION}
 
 推送产物：
 
-- `xuao575/xiaoyuan:mrdh-web-<version>`
-- `xuao575/xiaoyuan:mrdh-worker-<version>`
-- `xuao575/xiaoyuan:mrdh-web-latest`
-- `xuao575/xiaoyuan:mrdh-worker-latest`
+- `xuao575/repo-docs-hub-web:<version>`
+- `xuao575/repo-docs-hub-worker:<version>`
+- `xuao575/repo-docs-hub-web:latest`
+- `xuao575/repo-docs-hub-worker:latest`
 
 ### 3) 云端服务器初始化（仅首次）
 

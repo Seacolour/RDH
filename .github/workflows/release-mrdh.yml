@@ -15,7 +15,8 @@ permissions:
   contents: read
 
 env:
-  IMAGE_NAMESPACE: xuao575/xiaoyuan
+  WEB_IMAGE_NAME: xuao575/repo-docs-hub-web
+  WORKER_IMAGE_NAME: xuao575/repo-docs-hub-worker
   DOCKER_PLATFORMS: linux/amd64
 
 jobs:
@@ -57,8 +58,8 @@ jobs:
           platforms: ${{ env.DOCKER_PLATFORMS }}
           push: true
           tags: |
-            ${{ env.IMAGE_NAMESPACE }}:mrdh-web-${{ steps.version.outputs.VERSION }}
-            ${{ env.IMAGE_NAMESPACE }}:mrdh-web-latest
+            ${{ env.WEB_IMAGE_NAME }}:${{ steps.version.outputs.VERSION }}
+            ${{ env.WEB_IMAGE_NAME }}:latest
 
       - name: Build and push worker image
         uses: docker/build-push-action@v6
@@ -68,8 +69,8 @@ jobs:
           platforms: ${{ env.DOCKER_PLATFORMS }}
           push: true
           tags: |
-            ${{ env.IMAGE_NAMESPACE }}:mrdh-worker-${{ steps.version.outputs.VERSION }}
-            ${{ env.IMAGE_NAMESPACE }}:mrdh-worker-latest
+            ${{ env.WORKER_IMAGE_NAME }}:${{ steps.version.outputs.VERSION }}
+            ${{ env.WORKER_IMAGE_NAME }}:latest
 
       - name: Deploy MRDH via SSH
         uses: appleboy/ssh-action@v1.0.3
@@ -103,17 +104,36 @@ jobs:
               exit 1
             fi
 
-            if grep -q '^MRDH_WEB_VERSION=' versions.env; then
-              sed -i "s/^MRDH_WEB_VERSION=.*/MRDH_WEB_VERSION=mrdh-web-${{ steps.version.outputs.VERSION }}/" versions.env
+            echo "Using deploy path: $DEPLOY_PATH"
+            echo "Logging in to Docker registry on deploy host..."
+            echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+
+            if grep -q '^MRDH_WEB_IMAGE=' versions.env; then
+              sed -i "s|^MRDH_WEB_IMAGE=.*|MRDH_WEB_IMAGE=${{ env.WEB_IMAGE_NAME }}|" versions.env
             else
-              echo "MRDH_WEB_VERSION=mrdh-web-${{ steps.version.outputs.VERSION }}" >> versions.env
+              echo "MRDH_WEB_IMAGE=${{ env.WEB_IMAGE_NAME }}" >> versions.env
+            fi
+
+            if grep -q '^MRDH_WEB_VERSION=' versions.env; then
+              sed -i "s/^MRDH_WEB_VERSION=.*/MRDH_WEB_VERSION=${{ steps.version.outputs.VERSION }}/" versions.env
+            else
+              echo "MRDH_WEB_VERSION=${{ steps.version.outputs.VERSION }}" >> versions.env
+            fi
+
+            if grep -q '^MRDH_WORKER_IMAGE=' versions.env; then
+              sed -i "s|^MRDH_WORKER_IMAGE=.*|MRDH_WORKER_IMAGE=${{ env.WORKER_IMAGE_NAME }}|" versions.env
+            else
+              echo "MRDH_WORKER_IMAGE=${{ env.WORKER_IMAGE_NAME }}" >> versions.env
             fi
 
             if grep -q '^MRDH_WORKER_VERSION=' versions.env; then
-              sed -i "s/^MRDH_WORKER_VERSION=.*/MRDH_WORKER_VERSION=mrdh-worker-${{ steps.version.outputs.VERSION }}/" versions.env
+              sed -i "s/^MRDH_WORKER_VERSION=.*/MRDH_WORKER_VERSION=${{ steps.version.outputs.VERSION }}/" versions.env
             else
-              echo "MRDH_WORKER_VERSION=mrdh-worker-${{ steps.version.outputs.VERSION }}" >> versions.env
+              echo "MRDH_WORKER_VERSION=${{ steps.version.outputs.VERSION }}" >> versions.env
             fi
+
+            echo "Effective MRDH image configuration:"
+            grep -E '^MRDH_(WEB|WORKER)_(IMAGE|VERSION)=' versions.env || true
 
             docker compose \
               --env-file .env \
