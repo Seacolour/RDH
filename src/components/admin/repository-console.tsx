@@ -217,7 +217,7 @@ export function RepositoryConsole({
     const result = (await response.json()) as {
       ok: boolean;
       error?: string;
-      item?: { fullName?: string };
+      item?: { id?: number; fullName?: string; repoKey?: string };
     };
 
     if (!response.ok || !result.ok) {
@@ -235,9 +235,44 @@ export function RepositoryConsole({
     setBranchOptions([]);
     setBranchStatus("idle");
     setBranchError(null);
+    const createdRepositoryId = result.item?.id;
+
+    if (!createdRepositoryId) {
+      setFeedback({
+        type: "success",
+        message: `仓库 ${result.item?.fullName ?? ""} 已写入配置。`,
+      });
+      setCreateDialogOpen(false);
+      router.refresh();
+      return;
+    }
+
+    setSyncingRepositoryId(createdRepositoryId);
+    const syncResponse = await fetch(`/api/admin/repos/${createdRepositoryId}/sync`, {
+      method: "POST",
+    });
+    const syncResult = (await syncResponse.json()) as {
+      ok: boolean;
+      error?: string;
+      repository?: { fullName?: string };
+    };
+    setSyncingRepositoryId(null);
+
+    if (!syncResponse.ok || !syncResult.ok) {
+      setFeedback({
+        type: "error",
+        message: `仓库 ${result.item?.fullName ?? ""} 已保存，但自动触发同步失败：${
+          syncResult.error ?? "请手动点击立即同步。"
+        }`,
+      });
+      setCreateDialogOpen(false);
+      router.refresh();
+      return;
+    }
+
     setFeedback({
       type: "success",
-      message: `仓库 ${result.item?.fullName ?? ""} 已写入配置，可以直接触发同步。`,
+      message: `${syncResult.repository?.fullName ?? result.item?.fullName ?? "仓库"} 已自动进入同步队列。`,
     });
     setCreateDialogOpen(false);
     router.refresh();
@@ -395,12 +430,27 @@ export function RepositoryConsole({
                       </td>
                       <td className="border-b border-slate-200 px-4 py-4 text-right">
                         <div className="flex justify-end gap-2">
-                          <Link
-                            href={`/p/${repository.repoKey}`}
-                            className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                          >
-                            浏览文档
-                          </Link>
+                          {syncing || !repository.lastSyncedAt ? (
+                            <button
+                              type="button"
+                              disabled
+                              title={
+                                syncing
+                                  ? "当前正在同步，请稍后再浏览文档。"
+                                  : "该仓库尚未完成首次同步，暂不可浏览文档。"
+                              }
+                              className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-slate-100 px-3 text-sm font-medium text-slate-400"
+                            >
+                              浏览文档
+                            </button>
+                          ) : (
+                            <Link
+                              href={`/p/${repository.repoKey}`}
+                              className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                            >
+                              浏览文档
+                            </Link>
+                          )}
                           <button
                             type="button"
                             disabled={syncing}
