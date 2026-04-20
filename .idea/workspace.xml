@@ -1,19 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="f956d7b5-9757-40a6-86f5-e00c280891f8" name="更改" comment="初始化">
-      <change afterPath="$PROJECT_DIR$/public/MarkOSLogoSVG.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/public/MarkOSPureLogoSVG.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/public/favicon-dark.svg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/public/favicon.ico" afterDir="false" />
+    <list default="true" id="f956d7b5-9757-40a6-86f5-e00c280891f8" name="更改" comment="初始化-2">
+      <change afterPath="$PROJECT_DIR$/deploy/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/next.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/next.config.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/app/layout.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/layout.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/app/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/page.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/admin/admin-shell.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/admin/admin-shell.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/docs/document-shell.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/docs/document-shell.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/env.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/env.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sql/002_seed_github_installation_template.sql" beforeDir="false" afterPath="$PROJECT_DIR$/sql/002_seed_github_installation_template.sql" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -122,7 +115,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1776657937472</updated>
-      <workItem from="1776657938614" duration="11633000" />
+      <workItem from="1776657938614" duration="14288000" />
     </task>
     <task id="LOCAL-00001" summary="初始化">
       <option name="closed" value="true" />
@@ -132,7 +125,23 @@
       <option name="project" value="LOCAL" />
       <updated>1776668883266</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="初始化-2">
+      <option name="closed" value="true" />
+      <created>1776671969062</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1776671969062</updated>
+    </task>
+    <task id="LOCAL-00003" summary="初始化-2">
+      <option name="closed" value="true" />
+      <created>1776671979724</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1776671979724</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -140,6 +149,7 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="初始化" />
-    <option name="LAST_COMMIT_MESSAGE" value="初始化" />
+    <MESSAGE value="初始化-2" />
+    <option name="LAST_COMMIT_MESSAGE" value="初始化-2" />
   </component>
 </project>

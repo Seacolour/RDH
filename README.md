@@ -66,6 +66,77 @@ docker compose -f docker-compose.prod.yml down
 - `redis` 容器提供队列存储
 - PostgreSQL 建议使用云数据库（通过 `DATABASE_URL` 连接）
 
+## 镜像推送与云端拉取
+
+### 1) 本地手动构建并推送（可选）
+
+```bash
+# 登录私有仓库（Docker Hub）
+docker login -u <DOCKERHUB_USERNAME>
+
+# 自定义版本号
+export VERSION=v0.1.0
+
+# Web
+docker build -f Dockerfile -t xuao575/xiaoyuan:mrdh-web-${VERSION} .
+docker push xuao575/xiaoyuan:mrdh-web-${VERSION}
+
+# Worker
+docker build -f Dockerfile.worker -t xuao575/xiaoyuan:mrdh-worker-${VERSION} .
+docker push xuao575/xiaoyuan:mrdh-worker-${VERSION}
+```
+
+### 2) GitHub Actions 自动 CD（推荐）
+
+已提供工作流：`.github/workflows/release-mrdh.yml`
+
+- 打 tag 触发：`mrdh/v*`（例如 `mrdh/v0.1.0`）
+- 或手动触发 `workflow_dispatch`
+- 流程会自动执行：构建镜像 -> 推送仓库 -> SSH 上云更新并重启 `mrdh-web/mrdh-worker`
+- 需要在仓库 Secrets 中配置：
+  - `DOCKERHUB_USERNAME`
+  - `DOCKERHUB_TOKEN`
+  - `PROD_SSH_HOST`
+  - `PROD_SSH_USER`
+  - `PROD_SSH_KEY`
+  - `PROD_SSH_PASSWORD`（私钥有 passphrase 时必填）
+  - `PROD_DEPLOY_PATH`（可选，默认 `/opt/markos/deploy`）
+
+推送产物：
+
+- `xuao575/xiaoyuan:mrdh-web-<version>`
+- `xuao575/xiaoyuan:mrdh-worker-<version>`
+- `xuao575/xiaoyuan:mrdh-web-latest`
+- `xuao575/xiaoyuan:mrdh-worker-latest`
+
+### 3) 云端服务器初始化（仅首次）
+
+1. 上传以下文件到服务器部署目录：
+   - `docker-compose.cloud.yml`
+   - `.env.production`
+   - `versions.env`（可由 `versions.env.example` 复制）
+2. 登录 Docker Hub 私有仓库：
+
+```bash
+docker login -u <DOCKERHUB_USERNAME>
+```
+
+3. 启动：
+
+```bash
+docker compose \
+  --env-file .env.production \
+  --env-file versions.env \
+  -f docker-compose.cloud.yml \
+  pull
+
+docker compose \
+  --env-file .env.production \
+  --env-file versions.env \
+  -f docker-compose.cloud.yml \
+  up -d
+```
+
 ## 现有能力
 
 - `GET /api/health`

@@ -1,0 +1,158 @@
+name: mrdh-release
+
+on:
+  push:
+    tags:
+      - "mrdh/v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Optional image version (defaults to manual-<run_number>)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_NAMESPACE: xuao575/xiaoyuan
+  DOCKER_PLATFORMS: linux/amd64
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment: prod
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse version
+        id: version
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#mrdh/}"
+          elif [[ -n "${{ github.event.inputs.version }}" ]]; then
+            VERSION="${{ github.event.inputs.version }}"
+          else
+            VERSION="manual-${GITHUB_RUN_NUMBER}"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: ${{ env.DOCKER_PLATFORMS }}
+          push: true
+          tags: |
+            ${{ env.IMAGE_NAMESPACE }}:mrdh-web-${{ steps.version.outputs.VERSION }}
+            ${{ env.IMAGE_NAMESPACE }}:mrdh-web-latest
+
+      - name: Build and push worker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.worker
+          platforms: ${{ env.DOCKER_PLATFORMS }}
+          push: true
+          tags: |
+            ${{ env.IMAGE_NAMESPACE }}:mrdh-worker-${{ steps.version.outputs.VERSION }}
+            ${{ env.IMAGE_NAMESPACE }}:mrdh-worker-latest
+
+      - name: Deploy MRDH via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.PROD_SSH_HOST }}
+          username: ${{ secrets.PROD_SSH_USER }}
+          key: ${{ secrets.PROD_SSH_KEY }}
+          passphrase: ${{ secrets.PROD_SSH_PASSWORD }}
+          script: |
+            set -e
+
+            DEPLOY_PATH="${{ secrets.PROD_DEPLOY_PATH }}"
+            if [ -z "$DEPLOY_PATH" ]; then
+              DEPLOY_PATH="/opt/markos/deploy"
+            fi
+
+            cd "$DEPLOY_PATH"
+
+            if [ ! -f "docker-compose.yml" ]; then
+              echo "ERROR: $DEPLOY_PATH/docker-compose.yml not found"
+              exit 1
+            fi
+
+            if [ ! -f ".env" ]; then
+              echo "ERROR: $DEPLOY_PATH/.env not found"
+              exit 1
+            fi
+
+            if [ ! -f "versions.env" ]; then
+              echo "ERROR: $DEPLOY_PATH/versions.env not found"
+              exit 1
+            fi
+
+            if grep -q '^MRDH_WEB_VERSION=' versions.env; then
+              sed -i "s/^MRDH_WEB_VERSION=.*/MRDH_WEB_VERSION=mrdh-web-${{ steps.version.outputs.VERSION }}/" versions.env
+            else
+              echo "MRDH_WEB_VERSION=mrdh-web-${{ steps.version.outputs.VERSION }}" >> versions.env
+            fi
+
+            if grep -q '^MRDH_WORKER_VERSION=' versions.env; then
+              sed -i "s/^MRDH_WORKER_VERSION=.*/MRDH_WORKER_VERSION=mrdh-worker-${{ steps.version.outputs.VERSION }}/" versions.env
+            else
+              echo "MRDH_WORKER_VERSION=mrdh-worker-${{ steps.version.outputs.VERSION }}" >> versions.env
+            fi
+
+            docker compose \
+              --env-file .env \
+              --env-file versions.env \
+              -f docker-compose.yml \
+              pull mrdh-web mrdh-worker
+
+            docker compose \
+              --env-file .env \
+              --env-file versions.env \
+              -f docker-compose.yml \
+              up -d mrdh-redis mrdh-web mrdh-worker
+
+            STATUS="unknown"
+            TIMEOUT=120
+            ELAPSED=0
+            INTERVAL=5
+            while [ $ELAPSED -lt $TIMEOUT ]; do
+              CONTAINER_ID=$(docker compose --env-file .env --env-file versions.env -f docker-compose.yml ps -q mrdh-web 2>/dev/null || true)
+              if [ -z "$CONTAINER_ID" ]; then
+                STATUS="not_found"
+              else
+                STATUS=$(docker inspect --format='{{.State.Status}}' "$CONTAINER_ID" 2>/dev/null || echo "unknown")
+              fi
+
+              if [ "$STATUS" = "running" ]; then
+                echo "mrdh-web is running (${ELAPSED}s)"
+                break
+              fi
+
+              echo "status=$STATUS, waiting... (${ELAPSED}s/${TIMEOUT}s)"
+              sleep $INTERVAL
+              ELAPSED=$((ELAPSED + INTERVAL))
+            done
+
+            if [ "$STATUS" != "running" ]; then
+              echo "ERROR: mrdh-web did not reach running state within ${TIMEOUT}s (status=$STATUS)"
+              docker compose --env-file .env --env-file versions.env -f docker-compose.yml logs --tail=100 mrdh-web mrdh-worker
+              exit 1
+            fi
+
+            docker image prune -f || true
