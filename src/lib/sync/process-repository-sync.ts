@@ -253,6 +253,7 @@ function decodeBlobContent(content: string, encoding: string) {
 
 async function resolveRepository(payload: RepositorySyncJobPayload) {
   const db = getDb();
+  const payloadBranch = extractBranchName(payload.ref);
 
   if (payload.repositoryId) {
     const [repository] = await db
@@ -263,6 +264,38 @@ async function resolveRepository(payload: RepositorySyncJobPayload) {
 
     if (repository) {
       return repository;
+    }
+  }
+
+  if (payloadBranch) {
+    const [byRepoIdAndBranch] = await db
+      .select()
+      .from(repositories)
+      .where(
+        and(
+          eq(repositories.githubRepoId, payload.githubRepoId),
+          eq(repositories.trackedBranch, payloadBranch),
+        ),
+      )
+      .limit(1);
+
+    if (byRepoIdAndBranch) {
+      return byRepoIdAndBranch;
+    }
+
+    const [byFullNameAndBranch] = await db
+      .select()
+      .from(repositories)
+      .where(
+        and(
+          eq(repositories.fullName, payload.fullName),
+          eq(repositories.trackedBranch, payloadBranch),
+        ),
+      )
+      .limit(1);
+
+    if (byFullNameAndBranch) {
+      return byFullNameAndBranch;
     }
   }
 
@@ -413,6 +446,7 @@ export async function processRepositorySyncJob(
   payload: RepositorySyncJobPayload,
 ) {
   const repository = await resolveRepository(payload);
+  const payloadBranch = extractBranchName(payload.ref);
 
   if (!repository) {
     return {
@@ -428,7 +462,6 @@ export async function processRepositorySyncJob(
     };
   }
 
-  const payloadBranch = extractBranchName(payload.ref);
   if (payloadBranch && payloadBranch !== repository.trackedBranch) {
     return {
       status: "skipped" as const,

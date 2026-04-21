@@ -87,11 +87,11 @@ CREATE TABLE IF NOT EXISTS repositories (
     ON UPDATE CASCADE
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS repositories_github_repo_id_uidx
-  ON repositories (github_repo_id);
+CREATE UNIQUE INDEX IF NOT EXISTS repositories_github_repo_id_tracked_branch_uidx
+  ON repositories (github_repo_id, tracked_branch);
 
-CREATE UNIQUE INDEX IF NOT EXISTS repositories_full_name_uidx
-  ON repositories (full_name);
+CREATE UNIQUE INDEX IF NOT EXISTS repositories_full_name_tracked_branch_uidx
+  ON repositories (full_name, tracked_branch);
 
 CREATE UNIQUE INDEX IF NOT EXISTS repositories_repo_key_uidx
   ON repositories (repo_key);

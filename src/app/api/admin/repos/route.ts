@@ -1,4 +1,4 @@
-import { desc } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -116,7 +116,6 @@ export async function POST(request: Request) {
   }
 
   const fullName = `${owner}/${parsed.data.name}`;
-  const repoKey = parsed.data.repoKey ?? buildRepoKey(fullName);
   const installation = await getInstallationDetails(installationId);
 
   if (!hasContentsReadPermission(installation.permissions)) {
@@ -154,6 +153,46 @@ export async function POST(request: Request) {
   const targetBranch =
     parsed.data.trackedBranch ?? parsed.data.defaultBranch ?? actualDefaultBranch;
   const now = new Date();
+  const [existingRepository] = await db
+    .select({
+      id: repositories.id,
+      repoKey: repositories.repoKey,
+    })
+    .from(repositories)
+    .where(
+      and(
+        eq(repositories.githubRepoId, repositoryDetails.id),
+        eq(repositories.trackedBranch, targetBranch),
+      ),
+    )
+    .limit(1);
+  const repoKey =
+    parsed.data.repoKey ??
+    existingRepository?.repoKey ??
+    buildRepoKey(fullName, {
+      trackedBranch: targetBranch,
+      defaultBranch: actualDefaultBranch,
+    });
+
+  const [repoKeyConflict] = await db
+    .select({
+      id: repositories.id,
+      fullName: repositories.fullName,
+      trackedBranch: repositories.trackedBranch,
+    })
+    .from(repositories)
+    .where(eq(repositories.repoKey, repoKey))
+    .limit(1);
+
+  if (repoKeyConflict && repoKeyConflict.id !== existingRepository?.id) {
+    return Response.json(
+      {
+        ok: false,
+        error: `repoKey ${repoKey} 已被 ${repoKeyConflict.fullName}@${repoKeyConflict.trackedBranch} 占用，请换一个 repoKey。`,
+      },
+      { status: 409 },
+    );
+  }
 
   try {
     const octokit = await getInstallationOctokit(installationId);
@@ -212,7 +251,7 @@ export async function POST(request: Request) {
       updatedAt: now,
     })
     .onConflictDoUpdate({
-      target: repositories.fullName,
+      target: [repositories.githubRepoId, repositories.trackedBranch],
       set: {
         installationId,
         githubRepoId: repositoryDetails.id,
@@ -221,7 +260,6 @@ export async function POST(request: Request) {
         fullName,
         repoKey,
         defaultBranch: actualDefaultBranch,
-        trackedBranch: targetBranch,
         docsPath: parsed.data.docsPath,
         enabled: parsed.data.enabled ?? true,
         updatedAt: now,

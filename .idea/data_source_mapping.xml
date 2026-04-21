@@ -3,6 +3,7 @@
   <component name="DataSourcePerFileMappings">
     <file url="file://$PROJECT_DIR$/sql/001_init_repo_docs_hub.sql" value="02ce798c-94cd-4293-9f74-ad8b67fc312a" />
     <file url="file://$PROJECT_DIR$/sql/002_seed_github_installation_template.sql" value="02ce798c-94cd-4293-9f74-ad8b67fc312a" />
+    <file url="file://$PROJECT_DIR$/sql/003_enable_multi_branch_repositories.sql" value="02ce798c-94cd-4293-9f74-ad8b67fc312a" />
     <file url="file://$PROJECT_DIR$/sql/init.sql" value="02ce798c-94cd-4293-9f74-ad8b67fc312a" />
   </component>
 </project>

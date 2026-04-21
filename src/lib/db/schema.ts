@@ -103,8 +103,14 @@ export const repositories = repoDocsHubSchema.table(
     ...timestamps,
   },
   (table) => [
-    uniqueIndex("repositories_github_repo_id_uidx").on(table.githubRepoId),
-    uniqueIndex("repositories_full_name_uidx").on(table.fullName),
+    uniqueIndex("repositories_github_repo_id_tracked_branch_uidx").on(
+      table.githubRepoId,
+      table.trackedBranch,
+    ),
+    uniqueIndex("repositories_full_name_tracked_branch_uidx").on(
+      table.fullName,
+      table.trackedBranch,
+    ),
     uniqueIndex("repositories_repo_key_uidx").on(table.repoKey),
     index("repositories_installation_id_idx").on(table.installationId),
     index("repositories_enabled_idx").on(table.enabled),

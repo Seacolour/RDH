@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="f956d7b5-9757-40a6-86f5-e00c280891f8" name="更改" comment="将“新增仓库”表单集成到按钮里">
+    <list default="true" id="f956d7b5-9757-40a6-86f5-e00c280891f8" name="更改" comment="添加读写功能">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/admin/repository-console.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/admin/repository-console.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sql/001_init_repo_docs_hub.sql" beforeDir="false" afterPath="$PROJECT_DIR$/sql/001_init_repo_docs_hub.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/api/admin/repos/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/admin/repos/route.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/lib/db/schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/db/schema.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/lib/repositories/repo-key.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/repositories/repo-key.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/lib/sync/process-repository-sync.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/sync/process-repository-sync.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -13,22 +17,22 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
-  "lastFilter": {
-    "state": "OPEN",
-    "assignee": "Seacolour"
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;Seacolour&quot;
   }
-}]]></component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/TinyCircl/RDH.git",
-    "accountId": "c9cec588-42a7-43d5-aaf8-ea644577d92b"
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/TinyCircl/RDH.git&quot;,
+    &quot;accountId&quot;: &quot;c9cec588-42a7-43d5-aaf8-ea644577d92b&quot;
   }
-}]]></component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 5,
-  "fromUser": false
-}]]></component>
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5,
+  &quot;fromUser&quot;: false
+}</component>
   <component name="ProjectId" id="3Cbcv72GU62XgQGqMGiGMRaVqFk" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -40,6 +44,7 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "git-widget-placeholder": "main",
@@ -112,7 +117,8 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1776657937472</updated>
-      <workItem from="1776657938614" duration="19230000" />
+      <workItem from="1776657938614" duration="20209000" />
+      <workItem from="1776750949789" duration="1103000" />
     </task>
     <task id="LOCAL-00001" summary="初始化">
       <option name="closed" value="true" />
@@ -170,7 +176,23 @@
       <option name="project" value="LOCAL" />
       <updated>1776678859432</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="优化添加仓库的流程">
+      <option name="closed" value="true" />
+      <created>1776679787359</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1776679787359</updated>
+    </task>
+    <task id="LOCAL-00009" summary="添加读写功能">
+      <option name="closed" value="true" />
+      <created>1776680078904</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1776680078904</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -183,6 +205,8 @@
     <MESSAGE value="cicd初始化1" />
     <MESSAGE value="cicd初始化2" />
     <MESSAGE value="将“新增仓库”表单集成到按钮里" />
-    <option name="LAST_COMMIT_MESSAGE" value="将“新增仓库”表单集成到按钮里" />
+    <MESSAGE value="优化添加仓库的流程" />
+    <MESSAGE value="添加读写功能" />
+    <option name="LAST_COMMIT_MESSAGE" value="添加读写功能" />
   </component>
 </project>
