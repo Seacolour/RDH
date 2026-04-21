@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="f956d7b5-9757-40a6-86f5-e00c280891f8" name="更改" comment="添加读写功能">
+    <list default="true" id="f956d7b5-9757-40a6-86f5-e00c280891f8" name="更改" comment="修复仓库多分支互相覆盖的问题">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sql/001_init_repo_docs_hub.sql" beforeDir="false" afterPath="$PROJECT_DIR$/sql/001_init_repo_docs_hub.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/app/api/admin/repos/route.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/api/admin/repos/route.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/db/schema.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/db/schema.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/repositories/repo-key.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/repositories/repo-key.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/sync/process-repository-sync.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/sync/process-repository-sync.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/deploy/mrdh.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/deploy/mrdh.env.example" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -39,35 +35,35 @@
     <option name="showExcludedFiles" value="false" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "main",
-    "ignore.virus.scanning.warn.message": "true",
-    "javascript.preferred.runtime.type.id": "node",
-    "js.debugger.nextJs.config.created.client": "true",
-    "js.debugger.nextJs.config.created.server": "true",
-    "last_opened_file_path": "D:/web/repo-docs-hub/public",
-    "node.js.detected.package.eslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "npm.Next.js: 服务器端.executor": "Run",
-    "npm.worker:dev.executor": "Run",
-    "settings.editor.selected.configurable": "preferences.lookFeel",
-    "ts.external.directory.path": "D:\\web\\repo-docs-hub\\node_modules\\typescript\\lib",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
+    &quot;js.debugger.nextJs.config.created.client&quot;: &quot;true&quot;,
+    &quot;js.debugger.nextJs.config.created.server&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/web/repo-docs-hub/public&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;npm.Next.js: 服务器端.executor&quot;: &quot;Run&quot;,
+    &quot;npm.worker:dev.executor&quot;: &quot;Run&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.lookFeel&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;D:\\web\\repo-docs-hub\\node_modules\\typescript\\lib&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   },
-  "keyToStringList": {
-    "DatabaseDriversLRU": [
-      "postgresql"
+  &quot;keyToStringList&quot;: {
+    &quot;DatabaseDriversLRU&quot;: [
+      &quot;postgresql&quot;
     ]
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="D:\web\repo-docs-hub\public" />
@@ -118,7 +114,8 @@
       <option name="presentableId" value="Default" />
       <updated>1776657937472</updated>
       <workItem from="1776657938614" duration="20209000" />
-      <workItem from="1776750949789" duration="1103000" />
+      <workItem from="1776750949789" duration="2607000" />
+      <workItem from="1776765668767" duration="733000" />
     </task>
     <task id="LOCAL-00001" summary="初始化">
       <option name="closed" value="true" />
@@ -192,7 +189,15 @@
       <option name="project" value="LOCAL" />
       <updated>1776680078904</updated>
     </task>
-    <option name="localTasksCounter" value="10" />
+    <task id="LOCAL-00010" summary="修复仓库多分支互相覆盖的问题">
+      <option name="closed" value="true" />
+      <created>1776752083225</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1776752083225</updated>
+    </task>
+    <option name="localTasksCounter" value="11" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -207,6 +212,7 @@
     <MESSAGE value="将“新增仓库”表单集成到按钮里" />
     <MESSAGE value="优化添加仓库的流程" />
     <MESSAGE value="添加读写功能" />
-    <option name="LAST_COMMIT_MESSAGE" value="添加读写功能" />
+    <MESSAGE value="修复仓库多分支互相覆盖的问题" />
+    <option name="LAST_COMMIT_MESSAGE" value="修复仓库多分支互相覆盖的问题" />
   </component>
 </project>
